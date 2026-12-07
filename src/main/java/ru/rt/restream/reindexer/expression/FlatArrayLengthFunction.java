@@ -45,6 +45,16 @@ public final class FlatArrayLengthFunction extends FunctionExpression {
         return FUNCTION_TYPE;
     }
 
+    /**
+     * Returns {@code flat_array_len(field)} text for an arithmetic {@code WHERE} operand.
+     * A field name that is not a plain identifier is double-quoted.
+     *
+     * @return the arithmetic expression text
+     */
+    public String arithmeticText() {
+        return "flat_array_len(" + SqlFieldName.quoteIfNeeded(fieldName) + ')';
+    }
+
     @Override
     public String toString() {
         return "flat_array_len(" + fieldName + ')';

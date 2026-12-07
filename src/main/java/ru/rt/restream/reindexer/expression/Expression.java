@@ -23,6 +23,7 @@ import ru.rt.restream.reindexer.TimeUnit;
  *
  * @see FieldExpression
  * @see LiteralExpression
+ * @see ArithmeticExpression
  * @see StringExpression
  * @see NowFunction
  * @see FlatArrayLengthFunction
@@ -56,7 +57,7 @@ public interface Expression {
     /**
      * Creates a {@link StringExpression} to use for arithmetical expressions e.g., {@code now() - 1 * 24 * 60 * 60}.
      * <p>
-     * Note: the string-based expressions are currently only supported for update queries.
+     * Use {@link #arithmetic(String)} for expressions in {@code WHERE} conditions.
      *
      * @param expressionString the expression string to use
      * @return the {@link StringExpression} to use
@@ -66,7 +67,31 @@ public interface Expression {
     }
 
     /**
+     * Creates an {@link ArithmeticExpression} for either side of a {@code WHERE} condition.
+     * The expression uses SQL arithmetic syntax and is parsed by the server at query execution time.
+     * It can be compared with a field, literal values, another arithmetic expression, a subquery,
+     * {@link #now()} or {@link #flatArrayLength(String)}.
+     * <pre>{@code
+     * query.where(Expression.arithmetic("price * 2"), Query.Condition.GT, Expression.values(100));
+     * query.where(Expression.field("timestamp"), Query.Condition.GE,
+     *         Expression.arithmetic("now(msec) - 60000"));
+     * query.where(Expression.arithmetic("price * 2"), Query.Condition.LT, Expression.now());
+     * }</pre>
+     * A field name that is not a plain identifier must be double-quoted inside the string,
+     * for example {@code flat_array_len("a+b")}.
+     * Use {@link #string(String)} for expressions assigned by {@code setExpression} or precepts.
+     *
+     * @param expressionString the expression in SQL arithmetic syntax
+     * @return the {@link ArithmeticExpression} to use
+     * @throws NullPointerException if {@code expressionString} is null
+     */
+    static ArithmeticExpression arithmetic(String expressionString) {
+        return new ArithmeticExpression(expressionString);
+    }
+
+    /**
      * Creates a {@link NowFunction} to use for date comparison, defaults to {@link TimeUnit#SECONDS} time unit.
+     * The function can be compared with a field or an arithmetic expression on either side.
      *
      * @return the {@link NowFunction} to use
      */
@@ -96,6 +121,8 @@ public interface Expression {
 
     /**
      * Creates a {@link FlatArrayLengthFunction} to use for array comparison.
+     * The function can be compared with an arithmetic expression on either side.
+     * A field name that is not a plain identifier is quoted when that comparison is serialized.
      *
      * @param fieldName the field name to use
      * @return the {@link FlatArrayLengthFunction} to use
