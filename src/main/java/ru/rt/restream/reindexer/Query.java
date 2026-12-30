@@ -512,9 +512,24 @@ public class Query<T> {
      *     <li>{@link Expression#subQuery(Query) subquery} condition {@link Expression#values(Object...) values}</li>
      *     <li>{@link Expression#subQuery(Query) subquery} condition {@link Expression#now(TimeUnit) now(unit)}</li>
      *     <li>{@link Expression#subQuery(Query) subquery} condition {@link Expression#flatArrayLength(String) flat_array_len(field)}</li>
+     *     <li>{@link Expression#arithmetic(String) arithmetic} condition field, values, arithmetic or subquery</li>
+     *     <li>field, values or subquery condition {@link Expression#arithmetic(String) arithmetic}</li>
+     *     <li>{@link Expression#arithmetic(String) arithmetic} condition {@link Expression#now() now} or
+     *     {@link Expression#flatArrayLength(String) flat_array_len}</li>
+     *     <li>{@link Expression#now() now} or {@link Expression#flatArrayLength(String) flat_array_len}
+     *     condition {@link Expression#arithmetic(String) arithmetic}</li>
+     *     <li>{@link Expression#now() now} condition {@link Expression#field(String) field}</li>
      * </ul>
-     * Example: {@code where(Expression.field("created_at"), Condition.LE, Expression.now())}.
+     * Example: {@code where(Expression.field("created_at"), Condition.LE, Expression.now())}
+     * or {@code where(Expression.now(), Condition.GT, Expression.field("created_at"))}.
      * <p>
+     * Arithmetic example: {@code where(Expression.arithmetic("price * 2"), Condition.GT, Expression.values(100))}.
+     * Arithmetic expressions are parsed by the server when the query is executed and may also be used
+     * in filters for update and delete queries. {@code Expression.now()} can stand on either side of a field
+     * or an arithmetic expression, {@code Expression.flatArrayLength()} on either side of an arithmetic expression.
+     * To embed a function in a larger expression, use {@code Expression.arithmetic("now(msec) - 60000")}
+     * or {@code Expression.arithmetic("flat_array_len(\"items\") + 1")}. A field name that is not a plain
+     * identifier must be double-quoted inside that string.
      *
      * @param left      the left operand {@link Expression} to use
      * @param condition the {@link Condition} to use

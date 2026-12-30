@@ -47,7 +47,7 @@ public final class FlatArrayLengthFunction extends FunctionExpression {
 
     @Override
     public String toString() {
-        return "flat_array_len(" + fieldName + ')';
+        return "flat_array_len(" + SqlFieldName.quoteIfNeeded(fieldName) + ')';
     }
 
 }

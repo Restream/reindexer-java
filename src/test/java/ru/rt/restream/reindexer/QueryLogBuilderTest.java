@@ -17,6 +17,7 @@ package ru.rt.restream.reindexer;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import ru.rt.restream.reindexer.expression.Expression;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
@@ -29,6 +30,14 @@ public class QueryLogBuilderTest {
 
     private static final int OP_AND = 2;
     private static final int EQ = 1;
+
+    @Test
+    public void testArithmeticExpressionsAreLoggedAsSql() {
+        QueryLogBuilder items = query("items");
+        items.where(OP_AND, Expression.arithmetic("(price - discount) / 2"), EQ,
+                Expression.arithmetic("quantity + 10"));
+        assertThat(items.getSql(), is("SELECT * FROM items WHERE (price - discount) / 2 = quantity + 10"));
+    }
 
     @Test
     public void testFlatLeftJoinStaysUnwrapped() {
